@@ -6,6 +6,16 @@
 artifacts/
 outputs/
 
+# copy-video-style working binaries (keep style-card + example HTML + measured JSON)
+clients/**/video-styles/**/reference/
+clients/**/video-styles/**/study/sheets/
+clients/**/video-styles/**/study/frames/
+clients/**/video-styles/**/study/study.mp4
+clients/**/video-styles/**/renders/snaps/
+clients/**/video-styles/**/node_modules/
+
 # Python
 __pycache__/
 *.py[cod]
+clients/**/video-styles/**/example/.hyperframes/
+clients/**/video-styles/**/renders/.count

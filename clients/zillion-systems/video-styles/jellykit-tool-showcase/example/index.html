@@ -1,0 +1,264 @@
+<!doctype html>
+<!--
+  Zillion Systems example in the neo-brutal tool-showcase reel style.
+  --u is H/1080 (≈1.78 on 1920h). Horizontal max ≈ 600u for a 1080-wide frame.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<title>example</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  :root {
+    --bg: #F2EFE9;
+    --ink: #111111;
+    --accent: #F0D678;
+    --accent-blue: #4D9DE6;
+    --accent-red: #E02424;
+    --pill: #1A1A1A;
+    --card: #FFFFFF;
+    --muted: #6F666E;
+    --head: 'Montserrat', sans-serif;
+    --body: 'Inter', sans-serif;
+    --u: calc(1920px / 1080);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); }
+  #root {
+    position: relative; width: 1080px; height: 1920px; overflow: hidden;
+    background: var(--bg); font-family: var(--body); color: var(--ink);
+  }
+  .fill { position: absolute; inset: 0; }
+  .center { display: flex; align-items: center; justify-content: center; }
+
+  #canvas .in { position: absolute; inset: 0; background: var(--bg); }
+
+  #stand-in .in {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 50% 38%, #C7D6F9 0%, #4D9DE6 42%, #1E5780 70%, #0B2A45 100%);
+  }
+  #stand-in .portal {
+    position: absolute; left: 50%; top: 16%;
+    width: calc(480 * var(--u)); height: calc(480 * var(--u));
+    margin-left: calc(-240 * var(--u));
+    border-radius: 50%;
+    border: calc(7 * var(--u)) solid #E85A3C;
+    box-shadow: 0 0 0 calc(5 * var(--u)) #4D9DE6, inset 0 0 0 calc(3 * var(--u)) rgba(255,255,255,0.35);
+    background:
+      radial-gradient(circle at 40% 35%, #FFFFFF 0%, #C7D6F9 28%, #4D9DE6 62%, #1E5780 100%);
+  }
+  #stand-in .head {
+    position: absolute; left: 50%; top: 26%;
+    width: calc(170 * var(--u)); height: calc(200 * var(--u));
+    margin-left: calc(-85 * var(--u)); border-radius: 50%;
+    background: #6E5A4C; filter: blur(calc(2 * var(--u)));
+  }
+  #stand-in .body {
+    position: absolute; left: 50%; top: 50%;
+    width: calc(360 * var(--u)); height: 55%;
+    margin-left: calc(-180 * var(--u));
+    border-radius: calc(180 * var(--u)) calc(180 * var(--u)) 0 0;
+    background: #5A6A72; filter: blur(calc(2 * var(--u)));
+  }
+  #stand-in .label {
+    position: absolute; left: 0; right: 0; bottom: 9%;
+    text-align: center; font: 700 calc(18 * var(--u)) var(--body);
+    letter-spacing: 0.18em; color: rgba(255,255,255,0.55);
+  }
+
+  .pill {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: calc(10 * var(--u)) calc(20 * var(--u));
+    background: var(--pill); color: #FFFFFF;
+    border-radius: calc(12 * var(--u));
+    font: 800 calc(28 * var(--u)) var(--body);
+    letter-spacing: -0.01em; line-height: 1;
+  }
+  .caption-wrap {
+    position: absolute; left: 0; right: 0; top: 70%;
+    display: flex; justify-content: center;
+  }
+
+  .brutal {
+    background: var(--card);
+    border: calc(3 * var(--u)) solid #111111;
+    border-radius: calc(16 * var(--u));
+    box-shadow: calc(6 * var(--u)) calc(6 * var(--u)) 0 #111111;
+  }
+  .hl {
+    display: inline-block;
+    background: var(--accent);
+    border: calc(2 * var(--u)) solid #111111;
+    padding: 0 calc(10 * var(--u));
+    border-radius: calc(5 * var(--u));
+  }
+
+  #hook .card {
+    width: calc(560 * var(--u));
+    padding: calc(36 * var(--u)) calc(32 * var(--u));
+  }
+  #hook .eyebrow {
+    font: 700 calc(18 * var(--u)) var(--body);
+    text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted);
+    margin-bottom: calc(18 * var(--u));
+  }
+  #hook .num {
+    font: 900 calc(110 * var(--u)) var(--head);
+    line-height: 0.92; letter-spacing: -0.04em;
+  }
+  #hook .what {
+    margin-top: calc(16 * var(--u));
+    font: 700 calc(26 * var(--u)) var(--body);
+    line-height: 1.25;
+  }
+
+  #features .stack {
+    width: calc(560 * var(--u));
+    display: flex; flex-direction: column; gap: calc(18 * var(--u));
+  }
+  #features .row {
+    display: flex; align-items: center; gap: calc(18 * var(--u));
+    padding: calc(22 * var(--u)) calc(22 * var(--u));
+  }
+  #features .icon {
+    width: calc(48 * var(--u)); height: calc(48 * var(--u));
+    border: calc(3 * var(--u)) solid #111; border-radius: calc(10 * var(--u));
+    flex-shrink: 0;
+  }
+  #features .icon.a { background: #C7D6F9; }
+  #features .icon.b { background: #F0D678; }
+  #features .icon.c { background: #B8E0C8; }
+  #features .txt {
+    font: 800 calc(26 * var(--u)) var(--head);
+    text-transform: uppercase; letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  #features .sub {
+    font: 600 calc(18 * var(--u)) var(--body); color: var(--muted);
+    margin-top: calc(4 * var(--u));
+    line-height: 1.25;
+  }
+
+  #cta .lines {
+    position: absolute; left: 0; right: 0; top: 58%;
+    display: flex; flex-direction: column; align-items: center; gap: calc(6 * var(--u));
+    text-align: center;
+  }
+  #cta .top {
+    font: 700 calc(36 * var(--u)) var(--body); color: #FFFFFF;
+  }
+  #cta .bot {
+    font: 900 calc(72 * var(--u)) var(--head);
+    color: #FFFFFF; text-transform: uppercase; letter-spacing: -0.02em;
+    text-shadow: calc(4 * var(--u)) calc(4 * var(--u)) 0 var(--accent-red);
+  }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="example" data-width="1080" data-height="1920" data-fps="30" data-rate="30" data-start="0" data-duration="16" data-shape="vertical">
+
+  <div id="canvas" class="clip fill" data-start="0" data-duration="16" data-track-index="0" style="z-index:0">
+    <div class="in"></div>
+  </div>
+
+  <div id="hook" class="clip fill center" data-start="0" data-duration="4.8" data-track-index="1" style="z-index:5">
+    <div class="in">
+      <div class="card brutal">
+        <div class="eyebrow">Zillion Systems · B2B Advisory</div>
+        <div class="num"><span class="hl" id="hook-num">0</span></div>
+        <div class="what">cold emails sent while scaling 50% MoM</div>
+      </div>
+    </div>
+  </div>
+  <div id="cap1" class="clip fill" data-start="0.4" data-duration="4.2" data-track-index="2" style="z-index:6">
+    <div class="in caption-wrap"><span class="pill">scale without chaos</span></div>
+  </div>
+
+  <div id="features" class="clip fill center" data-start="4.8" data-duration="5.7" data-track-index="1" style="z-index:5">
+    <div class="in">
+      <div class="stack">
+        <div class="row brutal r1">
+          <div class="icon a"></div>
+          <div>
+            <div class="txt">Same <span class="hl">14-day</span> system</div>
+            <div class="sub">Warmup + outreach, not custom every time</div>
+          </div>
+        </div>
+        <div class="row brutal r2">
+          <div class="icon b"></div>
+          <div>
+            <div class="txt">Higher LTV deals</div>
+            <div class="sub">Longer contracts, clearer reporting</div>
+          </div>
+        </div>
+        <div class="row brutal r3">
+          <div class="icon c"></div>
+          <div>
+            <div class="txt">Client experience</div>
+            <div class="sub">Onboarding that compounds</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="cap2" class="clip fill" data-start="5.1" data-duration="5.2" data-track-index="2" style="z-index:6">
+    <div class="in caption-wrap"><span class="pill">standardize delivery</span></div>
+  </div>
+
+  <div id="stand-in" class="clip fill" data-start="10.5" data-duration="5.5" data-track-index="1" style="z-index:4">
+    <div class="in">
+      <div class="portal"></div>
+      <div class="body"></div>
+      <div class="head"></div>
+      <div class="label">YOU, TALKING HERE</div>
+    </div>
+  </div>
+  <div id="cta" class="clip fill" data-start="11.5" data-duration="4.5" data-track-index="2" style="z-index:7">
+    <div class="in">
+      <div class="lines">
+        <div class="top">Comment</div>
+        <div class="bot">GROWTH</div>
+      </div>
+    </div>
+  </div>
+  <div id="cap3" class="clip fill" data-start="10.7" data-duration="0.7" data-track-index="3" style="z-index:6">
+    <div class="in caption-wrap"><span class="pill">build in public</span></div>
+  </div>
+
+</div>
+<script>
+  const tl = gsap.timeline({ paused: true });
+
+  function count(sel, from, to, at, dur, fmt = (v) => Math.round(v).toLocaleString('en-US'), ease = 'power2.out') {
+    const el = document.querySelector(sel), s = { v: from };
+    el.textContent = fmt(from);
+    tl.fromTo(s, { v: from }, { v: to, duration: dur, ease, onUpdate: () => { el.textContent = fmt(s.v); } }, at);
+  }
+
+  tl.fromTo('#hook .in', { scale: 0.82, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: 'back.out(1.8)' }, 0);
+  count('#hook-num', 0, 1000000, 0.25, 1.4, (v) => (v >= 1000000 ? '1M+' : Math.round(v / 1000) + 'K'));
+  tl.fromTo('#cap1 .in', { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.12, ease: 'power2.out' }, 0.4);
+  tl.to('#hook .in', { scale: 0.94, opacity: 0, duration: 0.22, ease: 'power2.in' }, 4.55);
+  tl.to('#cap1 .in', { opacity: 0, duration: 0.15, ease: 'power2.in' }, 4.5);
+
+  tl.fromTo('#features .in', { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: 'power3.out' }, 4.8);
+  tl.fromTo('#features .r1', { x: -28, opacity: 0 }, { x: 0, opacity: 1, duration: 0.28, ease: 'power3.out' }, 5.0);
+  tl.fromTo('#features .r2', { x: -28, opacity: 0 }, { x: 0, opacity: 1, duration: 0.28, ease: 'power3.out' }, 5.35);
+  tl.fromTo('#features .r3', { x: -28, opacity: 0 }, { x: 0, opacity: 1, duration: 0.28, ease: 'power3.out' }, 5.7);
+  tl.fromTo('#cap2 .in', { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.12, ease: 'power2.out' }, 5.1);
+  tl.to('#features .in', { y: -30, opacity: 0, duration: 0.22, ease: 'power2.in' }, 10.25);
+  tl.to('#cap2 .in', { opacity: 0, duration: 0.15, ease: 'power2.in' }, 10.2);
+
+  tl.fromTo('#stand-in .in', { opacity: 0 }, { opacity: 1, duration: 0.25, ease: 'power2.out' }, 10.5);
+  tl.fromTo('#cap3 .in', { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.12, ease: 'power2.out' }, 10.7);
+  tl.to('#cap3 .in', { opacity: 0, duration: 0.1, ease: 'power2.in' }, 11.3);
+  tl.fromTo('#cta .top', { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.28, ease: 'power3.out' }, 11.5);
+  tl.fromTo('#cta .bot', { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: 'back.out(2)' }, 11.7);
+
+  window.__timelines = window.__timelines || {};
+  window.__timelines['example'] = tl;
+</script>
+</body>
+</html>
